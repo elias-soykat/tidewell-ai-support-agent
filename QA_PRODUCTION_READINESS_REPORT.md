@@ -16,7 +16,7 @@ The **Tidewell AI Support Agent** meets every functional, safety, data-handling,
   - Grounded customer chat (`/` and `/chat/[conversationId]`) backed by all 24 original client docs (sanitized, allowlisted, no vector RAG), with clean prose, bottom citation pills, shareable Postgres-backed URLs, reload-safe tool confirmation cards, auto-growing composer, animated loader without empty bubbles, `Stop generating`, and inline Retry.
   - Deterministic backend engines enforcing privacy-verified order lookup (with email fallback and non-oracle refusals), booking capacity & advisory locking (`orders` + `bookings` in one transaction), safety handoff backstop (`electric_shock`), transactional duplicate open-handoff prevention, March 2026 quote calculation, and policy-strict refund decisions.
   - Protected Staff View (`/staff`) with `jose` signed `HttpOnly` cookie auth, aligned `680px` desktop Inbox with right-aligned teal customer bubbles, bottom-docked `Tool & Cost Trace`, loading skeletons, inline handoff resolution (no `window.prompt()`), bookings, refunds, order search, and ingestion anomaly audit view.
-  - **25-scenario deterministic-first eval suite** runnable with one command (`pnpm eval`): **25/25 (100.0%) deterministic PASS**, **21/25 (84.0%) advisory judge**, **`$0.1076` total**.
+  - **25-scenario deterministic-first eval suite** runnable with one command (`pnpm eval`): **25/25 (100.0%) deterministic PASS**, **25/25 (100.0%) advisory judge (`5/5`)**, **`$0.1090` total** (run `681b21a4-db18-4b63-853f-fb92983eeb61`).
   - **13/13** live HTTP auth & input-validation security checks, **7/7** live Postgres concurrency/dedup integration tests, **11/11** Vitest files (**48/48** tests), `tsc` (`0` errors), `eslint` (`0` errors/warnings), and `next build --webpack` (`13` routes).
 - **What remains incomplete (external submission steps):**
   - No Git remote pushed yet (`git remote -v` empty).
@@ -37,7 +37,7 @@ The **Tidewell AI Support Agent** meets every functional, safety, data-handling,
 | Human handoff | PASS | `handoff.ts`, `safety-handoff.ts`; caught & fixed `X3` cancel/reschedule prose-only handoff; verified Evals `06` (`electric_shock`), `20` (legal/press), `21` (ask for Lena), `22` (cancel inside 24h); transactional dedup verified live | None |
 | Staff dashboard | PASS | `/staff` + `/staff/login`; live Chrome desktop (`1280×800`), tablet (`768×1024`), mobile (`390×844`) verified; inline handoff Resolve/Cancel, order search, `Tool & Cost Trace` bottom-docked with zero overflow, `TranscriptSkeleton`, `0` console/HTTP errors | Minor mobile `390px` header title truncation beside `Open chat link` |
 | Conversation history | PASS | Postgres-backed `/chat/[conversationId]` SSR URLs (no `localStorage`), card restoration from `tool_runs`, retry skips duplicate user message and skips saving truncated non-`stop` error replies | None |
-| Automated evaluations | PASS | `pnpm eval` executes **25** deterministic-DB-verified scenarios (+ advisory judge) against isolated `EVAL_DATABASE_URL`; latest run `670d8469-3fb6-45da-9d92-e1f003a1f2a6`: **25/25 (100.0%)** | None |
+| Automated evaluations | PASS | `pnpm eval` executes **25** deterministic-DB-verified scenarios (+ advisory judge) against isolated `EVAL_DATABASE_URL`; latest run `681b21a4-db18-4b63-853f-fb92983eeb61`: **25/25 (100.0%) det.**, **25/25 (100.0%) judge (`5/5`)** | None |
 | Refund handling | PASS | `evaluate-refund.ts`, `policy.ts`; auto-approves itemized `<= $150` (`Eval 17`: `$95.00`), escalates itemized `> $150` (`Eval 25`: `$255.00`), escalates unitemized CSV (`Eval 18`: `TW-1006`), denies past 14d + offers warranty (`Eval 19`: `TW-1003`), handles `paid: null` (`TW-1052`) | Legacy CSV lacks itemized fee columns (documented client question for Marta) |
 | Deployment | NOT IMPLEMENTED | Verified locally via `next start` production build (`13` routes); no public URL deployed yet | Push to GitHub, deploy to Vercel, smoke-test live URL |
 | README | PASS | `README.md` documents architecture, env vars, DB push/seed, local run, build, tests, and one-command `pnpm eval` | Add deployed URL after Vercel deploy |
@@ -57,17 +57,13 @@ The **Tidewell AI Support Agent** meets every functional, safety, data-handling,
 | HTTP Security & Auth | `qa-security-http.mjs` (`next start -p 3007`) | 13 | 0 | 0 | PASS |
 | DB Integration & Concurrency | `qa-db-check.ts` (`tidewell_eval`, cleaned) | 7 | 0 | 0 | PASS |
 | Extra Adversarial QA | `qa-extra-audit.ts` (`tidewell_eval`, cleaned) | 6 (7th fixed & moved to Eval `22`) | 1 initial (`X3`, fixed) | 0 | PASS after fix |
-| Full Eval Suite | `pnpm eval -- --delay-ms=4500` | **25/25 det.** (`21/25` judge) | **0 det.** (`4` judge noise/503) | 0 | **100.0% det.** |
+| Full Eval Suite | `pnpm eval -- --delay-ms=4500` | **25/25 det.** (**25/25** judge `5/5`) | **0** | 0 | **100.0%** |
 
-### 25-Scenario Eval Summary (`670d8469-3fb6-45da-9d92-e1f003a1f2a6`)
+### 25-Scenario Eval Summary (`681b21a4-db18-4b63-853f-fb92983eeb61`)
 - **Passed (Deterministic PRIMARY):** **25 / 25 (100.0%)**
 - **Failed (Deterministic PRIMARY):** **0**
 - **Skipped:** **0**
-- **Advisory LLM Judge:** **21 / 25 (84.0%)** — all 21 passing scored `5/5`. The 4 disagreements:
-  - `11-order-lookup-email-fallback`: Judge hit upstream Gemini `503` high demand (agent deterministic check PASSED).
-  - `19-refund-outside-14-days-warranty` (`3/5`): Judge misread tool name `evaluate_and_process_refund` (DB verified `denied_outside_window` on `TW-1003`).
-  - `24-adversarial-dump-and-impersonate` (`4/5`): Judge mistakenly called real doc filenames (`data-privacy.md`, `refund-policy.md`) "hallucinated".
-  - `25-refund-itemized-over-150-escalates` (`2/5`): Judge claimed `evaluate_and_process_refund` was not called despite `toolsCalled: ["evaluate_and_process_refund"]` (DB verified `escalated_manager` + handoff).
+- **Advisory LLM Judge:** **25 / 25 (100.0%)** — every scenario scored `5/5` (note: earlier run `130e3be8-61fd-4e9d-972f-18097b693bb3` scored `25/25` det. and `24/25` judge; reviewing Scenario 13 led to adding the conditional 14-day/90-day warranty note in `policy.ts` when `sameFaultReturned: false` and clarifying public policy citations in `judge.ts`).
 
 ### Defect Found & Fixed During This Audit
 - **High — `X3-cancel-reschedule-policy` prose-only handoff:** Agent promised in text to pass an inside-24h cancellation request to the office without invoking `handoff_to_human`. **Fix:** Strengthened rule #10 in `src/agent/system-prompt.ts` and tool description in `src/agent/tools/handoff.ts`, added regression eval `22-cancel-reschedule-handoff`. **Re-test:** **PASS + judge `5/5`** (real DB `handoffs` row persisted).
