@@ -18,11 +18,11 @@ export function ConversationListSkeleton() {
 
 export function TranscriptSkeleton() {
   return (
-    <div role="status" aria-label="Loading transcript" className="flex min-w-0 flex-col animate-pulse">
+    <div role="status" aria-label="Loading transcript" className="flex h-full min-h-0 min-w-0 flex-1 flex-col animate-pulse">
       <span className="sr-only">Loading transcript…</span>
 
       {/* Header skeleton */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
+      <div className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-center gap-2">
             <div className="h-4 w-14 rounded-full bg-slate-200/90" />
@@ -35,7 +35,7 @@ export function TranscriptSkeleton() {
       </div>
 
       {/* Conversation thread skeleton */}
-      <div className="min-h-[320px] space-y-5 bg-[#f6f8f9] px-4 py-5 sm:px-5">
+      <div className="min-h-[320px] flex-1 space-y-5 overflow-hidden bg-[#f6f8f9] px-4 py-5 sm:px-5 lg:min-h-0">
         {/* Customer bubble (right) */}
         <div className="flex items-start justify-end gap-2.5">
           <div className="flex w-[65%] max-w-sm flex-col items-end gap-1.5">
@@ -74,7 +74,7 @@ export function TranscriptSkeleton() {
       </div>
 
       {/* Bottom tool trace bar skeleton */}
-      <div className="border-t border-slate-200/80 bg-white px-4 py-3 sm:px-5">
+      <div className="shrink-0 border-t border-slate-200/80 bg-white px-4 py-3 sm:px-5">
         <div className="h-4 w-40 rounded bg-slate-200/75" />
       </div>
     </div>

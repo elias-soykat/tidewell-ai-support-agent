@@ -461,9 +461,9 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
 
         {/* Tab 1: Inbox */}
         {tab === "inbox" && (
-          <div className="mt-4 grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
-            <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
-              <div className="flex items-center gap-1 border-b border-slate-100 px-2.5 py-2">
+          <div className="mt-4 grid gap-4 lg:h-[680px] lg:grid-cols-[340px_minmax(0,1fr)]">
+            <div className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs lg:h-full">
+              <div className="flex shrink-0 items-center gap-1 border-b border-slate-100 px-2.5 py-2">
                 {(["all", "handed_off", "active", "resolved"] as const).map((f) => (
                   <button
                     key={f}
@@ -479,7 +479,7 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                   </button>
                 ))}
               </div>
-              <div className="max-h-[640px] divide-y divide-slate-100 overflow-y-auto">
+              <div className="max-h-[420px] min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto lg:max-h-none">
                 {loading && !data ? (
                   <ConversationListSkeleton />
                 ) : filteredConversations.length === 0 ? (
@@ -525,17 +525,17 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
               </div>
             </div>
 
-            <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+            <div className="flex min-h-[460px] min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs lg:h-full lg:min-h-0">
               {detailLoading || (loading && !data) ? (
                 <TranscriptSkeleton />
               ) : !detail ? (
-                <p className="py-16 text-center text-sm text-slate-500">
+                <div className="flex flex-1 items-center justify-center px-6 py-16 text-center text-sm text-slate-500">
                   Select a conversation to view the full transcript.
-                </p>
+                </div>
               ) : (
-                <div className="flex min-w-0 flex-col">
+                <div className="flex h-full min-h-0 min-w-0 flex-col">
                   {/* Transcript header */}
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
+                  <div className="flex shrink-0 flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 bg-white px-4 py-3.5 sm:px-5">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
@@ -582,7 +582,7 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                   </div>
 
                   {/* Conversation history thread */}
-                  <div className="max-h-[540px] min-h-[260px] space-y-4 overflow-y-auto bg-[#f6f8f9] px-4 py-4 sm:px-5">
+                  <div className="max-h-[520px] min-h-[260px] flex-1 space-y-4 overflow-y-auto bg-[#f6f8f9] px-4 py-4 sm:px-5 lg:max-h-none lg:min-h-0">
                     {detail.messages.map((m) => {
                       const isUser = m.role === "user";
                       return (
@@ -714,7 +714,7 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                   </div>
 
                   {/* Collapsible tool & trace drawer */}
-                  <div className="min-w-0 border-t border-slate-200/80 bg-white px-4 py-3 sm:px-5">
+                  <div className="shrink-0 min-w-0 border-t border-slate-200/80 bg-white px-4 py-3 sm:px-5">
                     <button
                       type="button"
                       aria-expanded={traceOpen}
@@ -730,7 +730,7 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                       {detail.toolRuns.length === 1 ? "call" : "calls"})
                     </button>
                     {traceOpen && (
-                      <div className="mt-2 min-w-0 space-y-2">
+                      <div className="mt-2 max-h-[220px] min-w-0 space-y-2 overflow-y-auto pr-1">
                         {detail.toolRuns.length === 0 ? (
                           <p className="text-xs text-slate-500">
                             No tools called in this conversation.
