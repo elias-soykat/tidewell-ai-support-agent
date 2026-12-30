@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CitationPills, ToolResultCard } from "@/components/chat/message-cards";
+import { stripInlineDocCitations } from "@/lib/citations";
 
 let clientSessionGen = 0;
 
@@ -293,7 +294,7 @@ export function ChatShell({
                                 ),
                               }}
                             >
-                              {fullText}
+                              {stripInlineDocCitations(fullText)}
                             </ReactMarkdown>
                           </div>
                         ) : null}

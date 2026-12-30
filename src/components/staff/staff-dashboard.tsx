@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { stripInlineDocCitations } from "@/lib/citations";
 
 type TabId = "inbox" | "handoffs" | "bookings" | "refunds" | "data";
 
@@ -669,7 +670,7 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                                       ),
                                     }}
                                   >
-                                    {m.content}
+                                    {stripInlineDocCitations(m.content)}
                                   </ReactMarkdown>
                                 </div>
                               )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarCheck2, CheckCircle2, Clock, FileText, Phone, ShieldAlert } from "lucide-react";
+import { extractCitedDocNames } from "@/lib/citations";
 
 interface BookingCardData {
   created: true;
@@ -151,41 +152,8 @@ export function ToolResultCard({
   return null;
 }
 
-const KNOWN_CLIENT_DOC_FILENAMES = new Set([
-  "about-tidewell.md",
-  "appliances-we-service.md",
-  "holiday-closures.md",
-  "service-areas.md",
-  "booking-guide.md",
-  "emergency-and-safety.md",
-  "parts-and-ordering.md",
-  "troubleshooting-tips.md",
-  "cancellation-and-rescheduling.md",
-  "complaints-and-escalation.md",
-  "data-privacy.md",
-  "refund-policy.md",
-  "warranty-policy.md",
-  "payment-methods.md",
-  "price-list-march-2026.md",
-  "price-list.md",
-  "promotions.md",
-  "tidewell-care-plan.md",
-  "meeting-notes-2026-10-ai-assistant.txt",
-  "support-team-notes.md",
-  "technician-roster.md",
-  "blog-2023-08-now-serving-dunmore.md",
-  "blog-2025-11-winter-dryer-tips.md",
-  "faq.md",
-]);
-
 export function CitationPills({ text }: { text: string }) {
-  const matches = Array.from(
-    new Set(
-      (text.match(/[a-z0-9-]+\.(?:md|txt)/gi) ?? [])
-        .map((m) => m.toLowerCase())
-        .filter((m) => KNOWN_CLIENT_DOC_FILENAMES.has(m))
-    )
-  ).slice(0, 4);
+  const matches = extractCitedDocNames(text);
 
   if (matches.length === 0) return null;
 
