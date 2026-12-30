@@ -447,6 +447,14 @@ export function evaluateRefundPolicy(input: {
   const daysSinceCompletion = diffDaysIso(completionDate, todayDateIso);
 
   if (!sameFaultReturned) {
+    const leadIn =
+      daysSinceCompletion > POLICY_LIMITS.refundWindowDays
+        ? `This repair was completed ${daysSinceCompletion} days ago (past the 14-day refund window), and per Tidewell's refund policy,`
+        : "Per Tidewell's refund policy,";
+    const warrantyNote =
+      daysSinceCompletion <= POLICY_LIMITS.warrantyLabourDays
+        ? " If the exact same fault does return within your 90-day labour warranty, we can arrange a free warranty visit."
+        : "";
     return {
       decision: "denied_ineligible",
       requiresHandoff: false,
@@ -455,8 +463,7 @@ export function evaluateRefundPolicy(input: {
       nonRefundableDeductionCents: null,
       eligibleRefundCents: null,
       offerWarrantyVisit: false,
-      policyExplanation:
-        "Per Tidewell's refund policy, refunds apply only when the same fault has returned after a completed repair.",
+      policyExplanation: `${leadIn} refunds apply only when the same fault has returned after a completed repair.${warrantyNote}`,
     };
   }
 

@@ -424,14 +424,31 @@ describe("evaluateRefundPolicy", () => {
       }).decision
     ).toBe("denied_outside_window");
 
-    expect(
-      evaluateRefundPolicy({
-        order: baseOrder,
-        sameFaultReturned: false,
-        hasExistingRefund: false,
-        todayDateIso: "2026-12-01",
-      }).decision
-    ).toBe("denied_ineligible");
+    const notSameFaultWithinWindow = evaluateRefundPolicy({
+      order: baseOrder,
+      sameFaultReturned: false,
+      hasExistingRefund: false,
+      todayDateIso: "2026-12-01",
+    });
+    expect(notSameFaultWithinWindow.decision).toBe("denied_ineligible");
+    expect(notSameFaultWithinWindow.offerWarrantyVisit).toBe(false);
+    expect(notSameFaultWithinWindow.policyExplanation).toMatch(/90-day labour warranty/);
+
+    const notSameFaultPastWindow = evaluateRefundPolicy({
+      order: {
+        ...baseOrder,
+        orderId: "TW-1048",
+        scheduledDate: "2026-11-12",
+        updatedAt: "2026-11-12",
+      },
+      sameFaultReturned: false,
+      hasExistingRefund: false,
+      todayDateIso: "2026-12-01",
+    });
+    expect(notSameFaultPastWindow.decision).toBe("denied_ineligible");
+    expect(notSameFaultPastWindow.offerWarrantyVisit).toBe(false);
+    expect(notSameFaultPastWindow.policyExplanation).toMatch(/14-day refund window/);
+    expect(notSameFaultPastWindow.policyExplanation).toMatch(/90-day labour warranty/);
 
     expect(
       evaluateRefundPolicy({
