@@ -5,10 +5,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function StaffLoginForm() {
+interface StaffLoginFormProps {
+  defaultEmail?: string;
+  defaultPassword?: string;
+}
+
+export function StaffLoginForm({
+  defaultEmail = "",
+  defaultPassword = "",
+}: StaffLoginFormProps) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(defaultEmail);
+  const [password, setPassword] = useState(defaultPassword);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
