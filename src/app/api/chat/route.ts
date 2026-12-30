@@ -8,6 +8,20 @@ import { getBusinessNow } from "@/lib/clock";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { exportOptionalLangfuseTrace } from "@/lib/telemetry";
 
+export const maxDuration = 60;
+
+function formatSafeStreamError(error: unknown): string {
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  console.error("[chat] SSE stream error:", error);
+  if (/503|unavailable|high demand|overloaded/i.test(msg)) {
+    return "Support AI is temporarily busy due to high demand. Please click Retry or call (555) 010-0100.";
+  }
+  if (/429|rate limit|quota|resource_exhausted/i.test(msg)) {
+    return "Too many requests right now. Please wait a moment and click Retry.";
+  }
+  return "Connection interrupted before the reply finished. Please click Retry or call (555) 010-0100.";
+}
+
 export async function POST(req: Request) {
   try {
     const ip =
@@ -109,62 +123,79 @@ export async function POST(req: Request) {
       },
       {
         onFinish: async (info) => {
-          const inserted = await db
-            .insert(messages)
-            .values({
-              conversationId: conversationId!,
-              role: "assistant",
-              content: info.text || "(Action completed)",
-              citedDocs: info.citedDocs,
-              inputTokens: info.inputTokens,
-              outputTokens: info.outputTokens,
-              costUsd: info.costUsd.toFixed(6),
-              latencyMs: info.latencyMs,
-            })
-            .returning({ id: messages.id });
-
-          const assistantMessageId = inserted[0]!.id;
-
-          if (info.traces.length > 0) {
-            await db.insert(toolRuns).values(
-              info.traces.map((t) => ({
-                conversationId: conversationId!,
-                messageId: assistantMessageId,
-                toolName: t.toolName,
-                inputJson: t.inputJson,
-                outputJson: t.outputJson,
-                durationMs: t.durationMs,
-                status: t.status,
-              }))
+          // Do not persist broken/truncated replies when no tool action ran, so Retry stays clean.
+          const completedNormally =
+            info.finishReason === "stop" || info.finishReason === "length";
+          if (!completedNormally && info.traces.length === 0) {
+            console.warn(
+              `[chat] skipping truncated assistant save (conv=${conversationId}, finishReason=${info.finishReason}, len=${info.text.length})`
             );
+            return;
           }
 
-          await db
-            .update(conversations)
-            .set({
-              totalInputTokens: sql`${conversations.totalInputTokens} + ${info.inputTokens}`,
-              totalOutputTokens: sql`${conversations.totalOutputTokens} + ${info.outputTokens}`,
-              estimatedCostUsd: sql`(${conversations.estimatedCostUsd}::numeric + ${info.costUsd})::numeric(10,6)`,
-              updatedAt: new Date(),
-            })
-            .where(eq(conversations.id, conversationId!));
+          try {
+            const inserted = await db
+              .insert(messages)
+              .values({
+                conversationId: conversationId!,
+                role: "assistant",
+                content: info.text || "(Action completed)",
+                citedDocs: info.citedDocs,
+                inputTokens: info.inputTokens,
+                outputTokens: info.outputTokens,
+                costUsd: info.costUsd.toFixed(6),
+                latencyMs: info.latencyMs,
+              })
+              .returning({ id: messages.id });
 
-          await exportOptionalLangfuseTrace({
-            conversationId: conversationId!,
-            messageId: assistantMessageId,
-            modelName,
-            inputTokens: info.inputTokens,
-            outputTokens: info.outputTokens,
-            costUsd: info.costUsd,
-            latencyMs: info.latencyMs,
-            citedDocs: info.citedDocs,
-            traces: info.traces,
-          });
+            const assistantMessageId = inserted[0]!.id;
+
+            if (info.traces.length > 0) {
+              await db.insert(toolRuns).values(
+                info.traces.map((t) => ({
+                  conversationId: conversationId!,
+                  messageId: assistantMessageId,
+                  toolName: t.toolName,
+                  inputJson: t.inputJson,
+                  outputJson: t.outputJson,
+                  durationMs: t.durationMs,
+                  status: t.status,
+                }))
+              );
+            }
+
+            await db
+              .update(conversations)
+              .set({
+                totalInputTokens: sql`${conversations.totalInputTokens} + ${info.inputTokens}`,
+                totalOutputTokens: sql`${conversations.totalOutputTokens} + ${info.outputTokens}`,
+                estimatedCostUsd: sql`(${conversations.estimatedCostUsd}::numeric + ${info.costUsd})::numeric(10,6)`,
+                updatedAt: new Date(),
+              })
+              .where(eq(conversations.id, conversationId!));
+
+            await exportOptionalLangfuseTrace({
+              conversationId: conversationId!,
+              messageId: assistantMessageId,
+              modelName,
+              inputTokens: info.inputTokens,
+              outputTokens: info.outputTokens,
+              costUsd: info.costUsd,
+              latencyMs: info.latencyMs,
+              citedDocs: info.citedDocs,
+              traces: info.traces,
+            });
+          } catch (persistErr) {
+            // Never turn a completed customer response into an error banner on transient DB blip.
+            console.error("[chat] onFinish persistence error:", persistErr);
+          }
         },
       }
     );
 
-    const response = streamResult.toUIMessageStreamResponse();
+    const response = streamResult.toUIMessageStreamResponse({
+      onError: formatSafeStreamError,
+    });
     response.headers.set("x-conversation-id", conversationId);
     return response;
   } catch (err) {

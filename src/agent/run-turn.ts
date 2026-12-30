@@ -50,6 +50,7 @@ export function streamAgentTurn(
   callbacks: {
     onFinish: (info: {
       text: string;
+      finishReason: string;
       inputTokens: number;
       outputTokens: number;
       costUsd: number;
@@ -79,6 +80,10 @@ export function streamAgentTurn(
     messages: params.messages,
     tools,
     stopWhen: stepCountIs(6),
+    maxRetries: 3,
+    onError: ({ error }) => {
+      console.error("[chat] streamText upstream error:", error);
+    },
     onFinish: async (event) => {
       await ensureMandatorySafetyHandoff({
         db: params.db,
@@ -95,6 +100,7 @@ export function streamAgentTurn(
       const text = collectAllStepText(event.steps, event.text);
       await callbacks.onFinish({
         text,
+        finishReason: event.finishReason ?? "unknown",
         inputTokens,
         outputTokens,
         costUsd,
@@ -141,6 +147,7 @@ export async function runAgentTurnSync(
     messages: params.messages,
     tools,
     stopWhen: stepCountIs(6),
+    maxRetries: 3,
   });
 
   await ensureMandatorySafetyHandoff({

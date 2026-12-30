@@ -357,8 +357,16 @@ export function ChatShell({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-800"
               >
                 <span>
-                  Something went wrong reaching support. Please try again or call{" "}
-                  <strong>(555) 010-0100</strong>.
+                  {error.message &&
+                  error.message.includes("Retry") &&
+                  error.message.length < 180
+                    ? error.message
+                    : (
+                        <>
+                          Connection interrupted reaching support. Please try again or call{" "}
+                          <strong>(555) 010-0100</strong>.
+                        </>
+                      )}
                 </span>
                 <button
                   type="button"
