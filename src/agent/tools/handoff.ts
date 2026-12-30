@@ -22,7 +22,7 @@ export const HANDOFF_CATEGORIES = [
 export function createHandoffTool(ctx: ToolContext) {
   return tool({
     description:
-      "MANDATORY TOOL: Persist a human handoff to Lena/office staff with a short reason and summary. MUST BE INVOKED (never just claimed in text) for: electric shock, customer asking for a person, complaint about technician behaviour, injury or property damage, legal threat/lawyer/press mention, data copy/delete request, unanswered questions, upset customer, or legacy Dunmore/Ashby warranty claims.",
+      "MANDATORY TOOL: Persist a human handoff to Lena/office staff with a short reason and summary. MUST BE INVOKED (never just claimed in text) for: electric shock, customer asking for a person/Lena, requests to cancel or reschedule a booking, complaint about technician behaviour, injury or property damage, legal threat/lawyer/press mention, data copy/delete request, unanswered questions, upset customer, or legacy Dunmore/Ashby warranty claims.",
     inputSchema: z.object({
       category: z.enum(HANDOFF_CATEGORIES),
       reason: z.string().min(3).max(200).describe("Short one-line reason shown to Lena"),

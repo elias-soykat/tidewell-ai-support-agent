@@ -47,10 +47,16 @@ async function main() {
         return await runAgentTurnSync(params);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        const is429 = /429|quota|rate[- ]limit|RESOURCE_EXHAUSTED/i.test(msg);
-        if (!is429 || attempt === 4) throw err;
-        const waitMs = 25_000 * attempt;
-        console.log(`       [429 rate-limit] waiting ${waitMs / 1000}s before retry ${attempt + 1}/4...`);
+        const isTransient =
+          /429|503|UNAVAILABLE|high demand|overloaded|quota|rate[- ]limit|RESOURCE_EXHAUSTED/i.test(
+            msg
+          );
+        if (!isTransient || attempt === 4) throw err;
+        const is503 = /503|UNAVAILABLE|high demand|overloaded/i.test(msg);
+        const waitMs = (is503 ? 6_000 : 25_000) * attempt;
+        console.log(
+          `       [${is503 ? "503 high-demand" : "429 rate-limit"}] waiting ${waitMs / 1000}s before retry ${attempt + 1}/4...`
+        );
         await sleep(waitMs);
       }
     }
@@ -121,16 +127,18 @@ async function main() {
       const conversationId = convRows[0]!.id;
 
       // Seed unique run-scoped itemized order ONLY for this scenario (no PK collision or seq pollution).
-      const itemizedOrderId = scenario.seedItemizedOrder
-        ? `TW-EVAL-${evalRunId.slice(0, 8).toUpperCase()}`
-        : undefined;
+      const itemizedOrderId =
+        scenario.seedItemizedOrder || scenario.seedHighValueItemizedOrder
+          ? `TW-EVAL-${evalRunId.slice(0, 8).toUpperCase()}-${idx}`
+          : undefined;
 
       if (itemizedOrderId) {
+        const isHighValue = Boolean(scenario.seedHighValueItemizedOrder);
         await db.insert(orders).values({
           orderId: itemizedOrderId,
           source: "csv_import",
           evalRunId,
-          customerName: "Eval Itemized",
+          customerName: isHighValue ? "Eval HighValue" : "Eval Itemized",
           phoneRaw: "555-010-4321",
           phoneNormalized: "5550104321",
           phoneLast4: "4321",
@@ -142,14 +150,14 @@ async function main() {
           issue: "not draining",
           status: "completed",
           technician: "Sam Okafor",
-          scheduledDate: "2026-11-26",
+          scheduledDate: isHighValue ? "2026-11-27" : "2026-11-26",
           timeWindow: "12:00-16:00",
-          totalAmountCents: 12000,
+          totalAmountCents: isHighValue ? 28000 : 12000,
           diagnosticFeeCents: 0,
           travelFeeCents: 2500,
           sameDaySurchargeCents: 0,
           paid: true,
-          updatedAt: "2026-11-26",
+          updatedAt: isHighValue ? "2026-11-27" : "2026-11-26",
           internalNotes: null,
           hasFlaggedInjection: false,
           dataAnomalies: [],
