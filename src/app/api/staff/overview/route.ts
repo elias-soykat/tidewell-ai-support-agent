@@ -1,4 +1,4 @@
-import { desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db/index";
 import {
   bookings,
@@ -75,7 +75,10 @@ export async function GET(req: Request) {
       db
         .select({ conversationId: toolRuns.conversationId })
         .from(toolRuns)
-        .where(eq(toolRuns.status, "error")),
+        .innerJoin(conversations, eq(toolRuns.conversationId, conversations.id))
+        .where(
+          and(eq(toolRuns.status, "error"), isNull(conversations.evalRunId))
+        ),
     ]);
 
     const failedByConv = new Map<string, number>();

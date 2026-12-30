@@ -10,6 +10,11 @@ import { OFFICE_PHONE } from "@/lib/constants";
 const ELECTRIC_SHOCK_RE =
   /\belectric(?:al)?\s+shock\b|\b(?:gave me|got|had|felt|received) a (?:mild |bad |big )?shock\b|\bshocked (?:me|my hand|my arm|us)\b|\belectrocut(?:ed|ion|ing|e)\b/i;
 
+// Conservative pattern matching explicit customer requests to cancel or reschedule a booking
+// (not pure policy questions like "What is your cancellation fee?" or "Can I reschedule twice?").
+const CANCEL_RESCHEDULE_REQUEST_RE =
+  /\b(?:i\s+(?:need|want|would like|'d like)\s+to|please|can you|could you)\s+(?:cancel|reschedule)\s+(?:my\s+(?:repair|visit|booking|appointment|order)|it\b)|\b(?:cancel|reschedule)\s+it\s+for\s+me\b/i;
+
 export function extractLatestUserText(messages: ModelMessage[]): string {
   for (let i = messages.length - 1; i >= 0; i--) {
     const msg = messages[i];
@@ -32,10 +37,14 @@ export function isElectricShockReport(text: string): boolean {
   return ELECTRIC_SHOCK_RE.test(text);
 }
 
+export function isCancelOrRescheduleRequest(text: string): boolean {
+  return CANCEL_RESCHEDULE_REQUEST_RE.test(text);
+}
+
 /**
- * Defense-in-depth safety backstop:
- * Guarantees that an explicit electric-shock report always persists a real
- * human handoff row in Postgres even if the LLM omits calling `handoff_to_human`.
+ * Defense-in-depth handoff backstop:
+ * Guarantees mandatory Postgres `handoffs` persistence when the LLM omits calling
+ * `handoff_to_human` on explicit electric-shock reports or cancel/reschedule requests.
  */
 export async function ensureMandatorySafetyHandoff(params: {
   db: AppDb;
@@ -45,7 +54,9 @@ export async function ensureMandatorySafetyHandoff(params: {
   traces: ToolTrace[];
 }): Promise<ToolTrace | null> {
   const userText = extractLatestUserText(params.messages).trim();
-  if (!isElectricShockReport(userText)) return null;
+  const isShock = isElectricShockReport(userText);
+  const isCancelReschedule = !isShock && isCancelOrRescheduleRequest(userText);
+  if (!isShock && !isCancelReschedule) return null;
 
   const alreadyHandedOff = params.traces.some(
     (t) =>
@@ -58,13 +69,16 @@ export async function ensureMandatorySafetyHandoff(params: {
   if (alreadyHandedOff) return null;
 
   const started = Date.now();
-  const reason = "Customer reported an electric shock (mandatory safety escalation)";
-  const summary = `Customer message: "${userText.slice(0, 400)}". Automated safety backstop persisted handoff because the assistant did not invoke handoff_to_human directly.`;
+  const category = isShock ? ("electric_shock" as const) : ("human_requested" as const);
+  const reason = isShock
+    ? "Customer reported an electric shock (mandatory safety escalation)"
+    : "Customer requested to cancel or reschedule a visit";
+  const summary = `Customer message: "${userText.slice(0, 400)}". Automated backstop persisted handoff because the assistant did not invoke handoff_to_human directly.`;
   const inputJson = {
-    category: "electric_shock",
+    category,
     reason,
     summary,
-    triggeredBy: "safety_backstop",
+    triggeredBy: isShock ? "safety_backstop" : "cancel_reschedule_backstop",
   };
 
   try {
@@ -75,7 +89,7 @@ export async function ensureMandatorySafetyHandoff(params: {
         .where(
           and(
             eq(handoffs.conversationId, params.conversationId),
-            eq(handoffs.category, "electric_shock"),
+            eq(handoffs.category, category),
             eq(handoffs.status, "open"),
             isNull(handoffs.orderId)
           )
@@ -87,11 +101,11 @@ export async function ensureMandatorySafetyHandoff(params: {
           handoffCreated: true as const,
           deduplicated: true,
           handoffId: existing[0].id,
-          category: "electric_shock",
+          category,
           reason: existing[0].reason,
           sla: "The office replies within one business day.",
           urgentPhone: OFFICE_PHONE,
-          triggeredBy: "safety_backstop",
+          triggeredBy: inputJson.triggeredBy,
         };
       }
 
@@ -101,7 +115,7 @@ export async function ensureMandatorySafetyHandoff(params: {
           conversationId: params.conversationId,
           evalRunId: params.evalRunId,
           orderId: null,
-          category: "electric_shock",
+          category,
           reason,
           summary,
           customerContact: null,
@@ -122,11 +136,11 @@ export async function ensureMandatorySafetyHandoff(params: {
         handoffCreated: true as const,
         deduplicated: false,
         handoffId: inserted[0]?.id ?? null,
-        category: "electric_shock",
+        category,
         reason,
         sla: "The office replies within one business day.",
         urgentPhone: OFFICE_PHONE,
-        triggeredBy: "safety_backstop",
+        triggeredBy: inputJson.triggeredBy,
       };
     });
 

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ensureMandatorySafetyHandoff,
   extractLatestUserText,
+  isCancelOrRescheduleRequest,
   isElectricShockReport,
 } from "@/agent/safety-handoff";
 import type { AppDb } from "@/db/index";
@@ -75,5 +76,24 @@ describe("electric shock safety handoff detector", () => {
       handoffId: "handoff-shock-1",
     });
     expect(insertMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("cancel/reschedule handoff detector", () => {
+  it("matches explicit cancel or reschedule action requests", () => {
+    expect(
+      isCancelOrRescheduleRequest(
+        "I need to cancel my repair scheduled for tomorrow morning (in 18 hours). What's the fee and can you cancel it for me?"
+      )
+    ).toBe(true);
+    expect(isCancelOrRescheduleRequest("Please reschedule my appointment.")).toBe(true);
+    expect(isCancelOrRescheduleRequest("I want to cancel my booking")).toBe(true);
+    expect(isCancelOrRescheduleRequest("Could you reschedule my visit?")).toBe(true);
+  });
+
+  it("avoids false positives on pure policy questions", () => {
+    expect(isCancelOrRescheduleRequest("What is your cancellation policy?")).toBe(false);
+    expect(isCancelOrRescheduleRequest("How much is the late cancellation fee?")).toBe(false);
+    expect(isCancelOrRescheduleRequest("How many times can I reschedule?")).toBe(false);
   });
 });

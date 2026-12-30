@@ -30,6 +30,22 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "no-store, private" },
         ],
       },
+      {
+        source: "/api/chat/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store, private" },
+        ],
+      },
+      {
+        source: "/api/staff/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "no-store, private" },
+        ],
+      },
     ];
   },
 };

@@ -29,7 +29,7 @@ interface DocManifestEntry {
 // Never blind-glob docs/ so design specs/plans under docs/superpowers/ are never ingested.
 const DOC_MANIFEST: readonly DocManifestEntry[] = [
   // Company
-  { id: "about-tidewell", path: "docs/company/about-tidewell.md", title: "About Tidewell", authorityTier: "authoritative" },
+  { id: "about-tidewell", path: "docs/company/about-tidewell.md", title: "About Tidewell", authorityTier: "authoritative", conflictNote: "Website chat is now live (supersedes the 'planned for 2027' line)." },
   { id: "appliances-we-service", path: "docs/company/appliances-we-service.md", title: "Appliances We Service", authorityTier: "authoritative" },
   { id: "holiday-closures", path: "docs/company/holiday-closures.md", title: "Holiday Closures", authorityTier: "authoritative" },
   { id: "service-areas", path: "docs/company/service-areas.md", title: "Service Areas", authorityTier: "authoritative", conflictNote: "Supersedes blog-2023-08-now-serving-dunmore.md. Dunmore and Ashby discontinued 1 Jan 2026." },
@@ -91,7 +91,7 @@ export function loadKnowledgeBase(rootDir?: string): KnowledgeDoc[] {
   const base = rootDir ?? process.cwd();
   const docs = DOC_MANIFEST.map((entry) => {
     const absPath = path.resolve(base, entry.path);
-    const raw = fs.readFileSync(absPath, "utf8");
+    const raw = fs.readFileSync(/*turbopackIgnore: true*/ absPath, "utf8");
     let content = stripHtmlComments(raw);
     if (entry.stripTechnicianMobiles) {
       content = stripPersonalMobileColumn(content);

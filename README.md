@@ -55,7 +55,7 @@ AI customer support web app and office inbox built for **Tidewell Appliance Repa
    pnpm build
    ```
 
-6. **Run the 20-scenario eval suite (one command):**
+6. **Run the 25-scenario eval suite (one command):**
    ```bash
    pnpm eval
    ```
