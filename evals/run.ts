@@ -19,7 +19,7 @@ import {
 import { seedDatabase } from "@/db/seed";
 import { getBusinessNow } from "@/lib/clock";
 import { resolveEvalDatabaseUrl } from "./guard";
-import { runSecondaryJudge } from "./judge";
+import { formatToolSummaryForJudge, runSecondaryJudge } from "./judge";
 import { EVAL_SCENARIOS } from "./scenarios";
 
 async function main() {
@@ -246,6 +246,7 @@ async function main() {
           rubric: scenario.rubric,
           transcript: transcriptParts.join("\n\n"),
           toolsCalled: allTraces.map((t) => t.toolName),
+          toolTraces: allTraces.map(formatToolSummaryForJudge),
         });
         judgePassed = j.passed;
         judgeScore = j.score;

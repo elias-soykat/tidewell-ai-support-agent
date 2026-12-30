@@ -111,9 +111,10 @@ The **Tidewell AI Support Agent** meets every functional, safety, data-handling,
 ## G. Remaining Work
 
 ### Mandatory Before Submission
-1. **Rotate credentials** previously pasted in chat and update `sslmode=verify-full` in `.env.local` and Vercel.
-2. **Push `main` to a GitHub repository** (note: repo currently starts at `ae1c88e` + 4 incremental commits; keep real commit history intact).
+1. **Rotate credentials** previously pasted in chat (use a **fresh Google AI Studio project** or enable Tier 1 pay-as-you-go `<$1`, because today's intensive testing hit the `gemini-3.5-flash-lite` free-tier **500 RPD quota**) and update `sslmode=verify-full` in `.env.local` and Vercel.
+2. **Push `main` to a GitHub repository** (keep the incremental commit history intact — starting at `ae1c88e` plus all subsequent fix/doc commits).
 3. **Deploy to Vercel** with env vars (`GOOGLE_GENERATIVE_AI_API_KEY`, `DATABASE_URL`, `EVAL_DATABASE_URL`, `STAFF_EMAIL`, `STAFF_PASSWORD`, `STAFF_SESSION_SECRET`, `APP_FIXED_NOW=2026-12-01T09:00:00Z`, `BUSINESS_TIMEZONE=UTC`, `GEMINI_CHAT_MODEL=gemini-3.5-flash-lite`) and run a quick live smoke test on `/` → `/chat/<id>` and `/staff`.
+4. **Optional post-quota re-run:** After the Gemini quota resets (or on the rotated Tier 1 key), run `pnpm eval -- --delay-ms=4500` once more to verify the upgraded advisory judge (`evals/judge.ts` now receives verified tool `decision` summaries and `maxRetries: 3`).
 
 ### Optional Future Improvements
 - Confirm itemized invoice columns with Marta so live legacy refunds `<= $150` can auto-approve.

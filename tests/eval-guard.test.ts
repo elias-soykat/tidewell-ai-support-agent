@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveEvalDatabaseUrl } from "../evals/guard";
+import { formatToolSummaryForJudge } from "../evals/judge";
 
 describe("eval database safety guard", () => {
   it("throws when EVAL_DATABASE_URL is missing and allowSharedDb is false", () => {
@@ -40,5 +41,25 @@ describe("eval database safety guard", () => {
         allowSharedDb: true,
       })
     ).toEqual({ url: "postgres://prod/db", sharedMode: true });
+  });
+
+  it("summarizes verified tool decisions safely for the advisory judge", () => {
+    const summary = formatToolSummaryForJudge({
+      toolName: "evaluate_and_process_refund",
+      status: "ok",
+      outputJson: {
+        verified: true,
+        orderId: "TW-1003",
+        decision: "denied_outside_window",
+        daysSinceCompletion: 27,
+        offerWarrantyVisit: true,
+        internalAgentNote: "secret internal note should be omitted",
+      },
+    });
+    expect(summary.toolName).toBe("evaluate_and_process_refund");
+    expect(summary.status).toBe("ok");
+    expect(summary.outputSummary).toContain("denied_outside_window");
+    expect(summary.outputSummary).toContain("TW-1003");
+    expect(summary.outputSummary).not.toContain("secret internal note");
   });
 });
