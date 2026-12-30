@@ -321,7 +321,16 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
       {/* Header */}
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+          <Link
+            href="/"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                return;
+              }
+              setTab("inbox");
+            }}
+            className="flex min-w-0 items-center gap-3 rounded-lg transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+          >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white">
               <Wrench className="h-4.5 w-4.5" />
             </div>
@@ -333,7 +342,7 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                 Signed in as {staffEmail}
               </p>
             </div>
-          </div>
+          </Link>
           <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               type="button"
