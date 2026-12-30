@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import Link from "next/link";
 import { z } from "zod";
@@ -6,6 +7,10 @@ import { getDb } from "@/db/index";
 import { conversations, messages, toolRuns } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 const IdSchema = z.string().uuid();
 
@@ -97,8 +102,15 @@ export default async function ChatConversationPage({
     if (!tr.messageId || tr.status !== "ok" || !CARD_TOOL_NAMES.has(tr.toolName)) {
       continue;
     }
+    // Strip internal agent guidance before serializing tool card output into RSC HTML.
+    let safeOutput = tr.outputJson;
+    if (safeOutput && typeof safeOutput === "object" && "internalAgentNote" in safeOutput) {
+      const rest = { ...(safeOutput as Record<string, unknown>) };
+      delete rest.internalAgentNote;
+      safeOutput = rest;
+    }
     const list = cardsByMessageId.get(tr.messageId) ?? [];
-    list.push({ toolName: tr.toolName, output: tr.outputJson });
+    list.push({ toolName: tr.toolName, output: safeOutput });
     cardsByMessageId.set(tr.messageId, list);
   }
 

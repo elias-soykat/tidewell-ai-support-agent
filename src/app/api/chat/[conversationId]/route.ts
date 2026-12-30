@@ -38,7 +38,10 @@ export async function GET(
       .where(eq(messages.conversationId, conversationId))
       .orderBy(asc(messages.createdAt));
 
-    return Response.json({ conversation: conv[0], messages: rows });
+    return Response.json(
+      { conversation: conv[0], messages: rows },
+      { headers: { "Cache-Control": "no-store, private" } }
+    );
   } catch (err) {
     console.error("Chat GET error:", err);
     return Response.json(
