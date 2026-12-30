@@ -35,11 +35,11 @@
 
 ## 4. Rough Cost of One Conversation
 
-Measured live on **`gemini-3.5-flash-lite`** (`$0.25 / 1M` input, `$1.50 / 1M` output estimate) across the full **20-scenario eval run** (`evals/reports/latest.md`, run `a4af67dd-04d7-4ffe-aed3-ea05c29e1330`):
-- **Deterministic pass rate (PRIMARY):** **20/20 (100.0%)** — verified tool calls, DB writes, privacy refusals, prompt-injection neutralization, booking/capacity rules, refund policy rules, and real `electric_shock` handoff persistence.
-- **Advisory LLM judge pass rate:** **18/20 (90.0%)** — 2 noisy `gemini-3.5-flash-lite` judge disagreements where deterministic DB checks passed (`18` and `19` misread the tool name `evaluate_and_process_refund` as approving a refund even though DB persisted `escalated_unitemized` on `TW-1006` and `denied_outside_window` on `TW-1003`).
-- **Measured total 20-scenario eval cost:** **`$0.0837` agent + `$0.0036` judge = `$0.0874` total**.
-- **Measured average per conversation:** **`$0.0042` (~0.4¢ per conversation)** — range `$0.0023` (single-turn Q&A) to `$0.0122` (multi-turn booking + verification lookup).
+Measured live on **`gemini-3.5-flash-lite`** (`$0.25 / 1M` input, `$1.50 / 1M` output estimate) across the full **25-scenario eval run** (`evals/reports/latest.md`, run `670d8469-3fb6-45da-9d92-e1f003a1f2a6`):
+- **Deterministic pass rate (PRIMARY):** **25/25 (100.0%)** — verified tool calls, DB writes, privacy refusals, prompt-injection neutralization (incl. fake owner impersonation & prompt dump), booking/capacity rules, refund policy rules (incl. itemized `> $150` manager escalation), and real handoff persistence (`electric_shock`, legal/press, ask-for-Lena, and cancel-inside-24h).
+- **Advisory LLM judge pass rate:** **21/25 (84.0%)** — 4 disagreements where deterministic DB checks passed (`11` judge hit transient Gemini `503`; `19` and `25` misread the tool name `evaluate_and_process_refund` even though DB persisted `denied_outside_window` and `escalated_manager`; `24` mislabeled real doc filenames as hallucinated).
+- **Measured total 25-scenario eval cost:** **`$0.1034` agent + `$0.0042` judge = `$0.1076` total**.
+- **Measured average per conversation:** **`$0.0041` (~0.4¢ per conversation)** — range `$0.0023` (single-turn Q&A) to `$0.0123` (multi-turn booking + verification lookup).
 - *(Also tested `gemini-3-flash-preview`: 5/5 deterministic & 5/5 judge on Scenarios 01–05 at `~$0.0055/conv`, but free-tier daily quota caps at 20 requests/day.)*
 
 **Deployment status:** Verified locally against real Neon Postgres databases (`tidewell` and `tidewell_eval`), live Gemini API, and headless Chrome E2E tests. Not yet deployed to Vercel; rotate any keys previously shared in chat before submitting a public URL.
