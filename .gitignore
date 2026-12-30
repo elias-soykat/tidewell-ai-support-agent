@@ -20,7 +20,11 @@ evals/reports/*.json
 
 # Local scratch & tool state
 .superpowers/
+.vercel
 tsconfig.tsbuildinfo
 *.log
 .DS_Store
 Thumbs.db
+
+.vercel
+.env*
