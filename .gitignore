@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Testing / Eval artifacts
+coverage/
+evals/reports/*.json
+!evals/reports/latest.md
+
+# Local scratch & tool state
+.superpowers/
+tsconfig.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db
