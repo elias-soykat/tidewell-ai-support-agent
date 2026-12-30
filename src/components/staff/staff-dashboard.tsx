@@ -23,6 +23,11 @@ import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { stripInlineDocCitations } from "@/lib/citations";
+import {
+  ConversationListSkeleton,
+  TableSkeleton,
+  TranscriptSkeleton,
+} from "@/components/staff/staff-skeletons";
 
 type TabId = "inbox" | "handoffs" | "bookings" | "refunds" | "data";
 
@@ -395,9 +400,16 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                   <span className="ml-1 font-normal text-slate-400">({k.hint})</span>
                 ) : null}
               </p>
-              <p className={`mt-1 text-xl font-semibold ${k.accent ?? "text-slate-900"}`}>
-                {loading && !data ? "…" : k.value}
-              </p>
+              {loading && !data ? (
+                <div
+                  aria-hidden="true"
+                  className="mt-2 h-6 w-14 animate-pulse rounded bg-slate-200/80"
+                />
+              ) : (
+                <p className={`mt-1 text-xl font-semibold ${k.accent ?? "text-slate-900"}`}>
+                  {k.value}
+                </p>
+              )}
             </div>
           ))}
         </div>
@@ -469,7 +481,7 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
               </div>
               <div className="max-h-[640px] divide-y divide-slate-100 overflow-y-auto">
                 {loading && !data ? (
-                  <p className="p-4 text-xs text-slate-500">Loading conversations…</p>
+                  <ConversationListSkeleton />
                 ) : filteredConversations.length === 0 ? (
                   <p className="p-4 text-xs text-slate-500">No conversations match this filter.</p>
                 ) : (
@@ -514,10 +526,8 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
             </div>
 
             <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
-              {detailLoading ? (
-                <p className="py-16 text-center text-sm text-slate-500">
-                  Loading transcript…
-                </p>
+              {detailLoading || (loading && !data) ? (
+                <TranscriptSkeleton />
               ) : !detail ? (
                 <p className="py-16 text-center text-sm text-slate-500">
                   Select a conversation to view the full transcript.
@@ -763,7 +773,11 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
         {/* Tab 2: Handoffs */}
         {tab === "handoffs" && (
           <div className="mt-4 space-y-3">
-            {(data?.handoffs ?? []).length === 0 ? (
+            {loading && !data ? (
+              <div className="rounded-xl border border-slate-200 bg-white">
+                <TableSkeleton rows={3} cols={4} />
+              </div>
+            ) : (data?.handoffs ?? []).length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
                 No handoffs yet.
               </div>
@@ -887,7 +901,13 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {(data?.bookings ?? []).length === 0 ? (
+                {loading && !data ? (
+                  <tr>
+                    <td colSpan={7} className="p-0">
+                      <TableSkeleton rows={4} cols={7} />
+                    </td>
+                  </tr>
+                ) : (data?.bookings ?? []).length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
                       No agent-created bookings yet.
@@ -945,7 +965,13 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {(data?.refunds ?? []).length === 0 ? (
+                {loading && !data ? (
+                  <tr>
+                    <td colSpan={6} className="p-0">
+                      <TableSkeleton rows={4} cols={6} />
+                    </td>
+                  </tr>
+                ) : (data?.refunds ?? []).length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
                       No refund evaluations yet.
@@ -987,28 +1013,32 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                 Ingestion Anomalies ({data?.anomalies.length ?? 0} logged)
               </h2>
               <div className="mt-3 max-h-64 overflow-x-auto overflow-y-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 text-slate-500">
-                    <tr>
-                      <th className="whitespace-nowrap py-1.5 pr-3">Order</th>
-                      <th className="whitespace-nowrap py-1.5 pr-3">Type</th>
-                      <th className="py-1.5">Detail</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {data?.anomalies.map((a) => (
-                      <tr key={a.id}>
-                        <td className="whitespace-nowrap py-1.5 pr-3 font-mono font-semibold">
-                          {a.orderId}
-                        </td>
-                        <td className="whitespace-nowrap py-1.5 pr-3 font-mono text-[10px] text-amber-800">
-                          {a.type}
-                        </td>
-                        <td className="py-1.5 text-slate-600">{a.detail}</td>
+                {loading && !data ? (
+                  <TableSkeleton rows={4} cols={3} />
+                ) : (
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-slate-200 text-slate-500">
+                      <tr>
+                        <th className="whitespace-nowrap py-1.5 pr-3">Order</th>
+                        <th className="whitespace-nowrap py-1.5 pr-3">Type</th>
+                        <th className="py-1.5">Detail</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {data?.anomalies.map((a) => (
+                        <tr key={a.id}>
+                          <td className="whitespace-nowrap py-1.5 pr-3 font-mono font-semibold">
+                            {a.orderId}
+                          </td>
+                          <td className="whitespace-nowrap py-1.5 pr-3 font-mono text-[10px] text-amber-800">
+                            {a.type}
+                          </td>
+                          <td className="py-1.5 text-slate-600">{a.detail}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
               </div>
             </div>
 
@@ -1044,7 +1074,13 @@ export function StaffDashboard({ staffEmail }: { staffEmail: string }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {filteredOrders.length === 0 ? (
+                    {loading && !data ? (
+                      <tr>
+                        <td colSpan={8} className="p-0">
+                          <TableSkeleton rows={6} cols={8} />
+                        </td>
+                      </tr>
+                    ) : filteredOrders.length === 0 ? (
                       <tr>
                         <td colSpan={8} className="px-4 py-6 text-center text-slate-500">
                           No orders match &ldquo;{orderQuery}&rdquo;.
