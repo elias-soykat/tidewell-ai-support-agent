@@ -1,6 +1,6 @@
 # Tidewell Appliance Repair — AI Support Agent
 
-AI customer support web app and office inbox built for **Tidewell Appliance Repair** (Harlow Bay), based strictly on `Candidate_Brief_Take_Home_Assignment.md` and the original client data pack (`docs/` and `orders.csv`).
+AI customer support web app and office inbox built for **Tidewell Appliance Repair** (Harlow Bay), based strictly on the original client data pack (`docs/` and `orders.csv`).
 
 ## Features
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build and verify the deployed Tidewell AI Support Agent web app (Customer Chat + Protected Staff View + 20-scenario deterministic eval suite + `DECISIONS.md` + `README.md`) strictly matching `Candidate_Brief_Take_Home_Assignment.md` within the 5–8 hour cap.
+**Goal:** Build and verify the deployed Tidewell AI Support Agent web app (Customer Chat + Protected Staff View + 20-scenario deterministic eval suite + `DECISIONS.md` + `README.md`) within the 5–8 hour cap.
 
 **Architecture:** Single Next.js App Router TypeScript (`strict`) repository powered by Vercel AI SDK + Google Gemini (`gemini-2.5-flash` default), Neon Postgres + Drizzle ORM, an allowlisted sanitized full-context doc loader (no RAG), and pure unit-tested TypeScript tool handlers enforcing every business rule deterministically. Optional Upstash Redis rate limiting and Langfuse tracing sit behind thin adapters with zero core dependency. Both `/api/chat` and `pnpm eval` share the exact same `runTurn()` orchestration function so evaluation results accurately reflect production behavior.
 
@@ -11,7 +11,7 @@
 **Spec:** [docs/superpowers/specs/2026-12-30-tidewell-ai-support-agent-design.md](file:///c:/Users/Elias/elias/tidewell-ai-support-agent/docs/superpowers/specs/2026-12-30-tidewell-ai-support-agent-design.md)
 
 ## Global Constraints
-- **Primary authority:** `Candidate_Brief_Take_Home_Assignment.md` is the primary source of requirements (Customer Chat, Staff View, 15–20 evals runnable via 1 command, 1-page `DECISIONS.md`, `README.md`, real un-squashed Git history, deployed link).
+- **Primary authority:** Project requirements (Customer Chat, Staff View, 15–20 evals runnable via 1 command, 1-page `DECISIONS.md`, `README.md`, real un-squashed Git history, deployed link).
 - **Top priorities:** Required core features + 15–20 deterministic evals come first.
 - **Time box:** Stay within the 5–8 hour limit (5–6 hrs core, max 8 hrs with stretch goal). Prioritize a working, tested core over extra features.
 - **Refunds (optional stretch goal):** If not fully implemented and verified, escalate every refund request to Lena. Never guess refund calculations or unclear business policies—verify the original documents or escalate.
@@ -25,7 +25,7 @@
 - **Same-day windows:** Allowed only before `10:00` and only for visit windows that have not already started relative to `getBusinessNow()`.
 - **Eval isolation:** `pnpm eval` requires `EVAL_DATABASE_URL` distinct from `DATABASE_URL` (aborts otherwise). `--allow-shared-db` tags rows with unique `evalRunId` and deletes strictly `WHERE eval_run_id = <thisRunId>` in `try/finally`. Staff views always filter `WHERE eval_run_id IS NULL`.
 - **Untrusted data:** Never ingest `docs/superpowers/`, never expose `technician-roster.md` personal mobile numbers or `orders.csv` `internalNotes`, and strip HTML comments from ingested docs.
-- **Do not touch original client files:** Keep `docs/{company,internal,marketing,operations,policies,pricing}/*`, `orders.csv`, `Candidate_Brief_Take_Home_Assignment.md` unmodified.
+- **Do not touch original client files:** Keep `docs/{company,internal,marketing,operations,policies,pricing}/*` and `orders.csv` unmodified.
 - **Post-implementation review:** After Task 12, run an independent whole-project review subagent and fix any critical issues before deployment.
 
 ## Review Focus
@@ -79,7 +79,7 @@
 
 ```powershell
 git init -b main
-git add Candidate_Brief_Take_Home_Assignment.md README.md orders.csv docs/
+git add README.md orders.csv docs/
 git commit -m "chore: add original assignment brief, client data pack, and approved design/plan"
 ```
 
@@ -585,4 +585,4 @@ git commit -m "docs: record measured eval pass rate and per-conversation cost"
 ## Self-Review Check
 - **Spec coverage:** Every deliverable, policy rule, table, tool, eval scenario (1–20), security defense, clock rule, eval isolation rule, and optional adapter from the updated design doc maps to a concrete task above.
 - **Step clarity:** Every task specifies exact file paths, exported interfaces, assertions, and verification commands.
-- **No invented rules or premature coding:** Respects all 6 locked decisions and `Candidate_Brief_Take_Home_Assignment.md` time/budget constraints.
+- **No invented rules or premature coding:** Respects all 6 locked decisions and project time/budget constraints.

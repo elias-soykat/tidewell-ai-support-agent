@@ -1,7 +1,6 @@
 # Tidewell AI Support Agent — Design Document
 
 **Date:** 2026-12-30  
-**Primary Source of Truth:** [Candidate_Brief_Take_Home_Assignment.md](file:///c:/Users/Elias/elias/tidewell-ai-support-agent/Candidate_Brief_Take_Home_Assignment.md)  
 **Client Brief Date Rule:** *"Treat **1 December 2026** as 'today' whenever a date matters."* (See Section 5 for production vs. evaluation clock behavior.)
 
 ---
@@ -10,7 +9,7 @@
 
 Build a trustworthy, well-scoped AI support web app for **Tidewell Appliance Repair** (Harlow Bay) that turns Marta Kessler's messy documents and order export into a working tool customers and Lena in the office can use without help.
 
-Per `Candidate_Brief_Take_Home_Assignment.md`, the design optimizes for:
+The design optimizes for:
 - **Time box:** **5 to 6 hours core**, **up to 8 hours max with stretch goal** — stop at 8 hours and document anything omitted honestly in `DECISIONS.md`.
 - **Budget discipline:** Keep total LLM API usage well under the brief's **\$5** guideline (easy with Gemini Flash/Pro even with free credits).
 - **Five evaluation criteria:** Agent behaviour, honest risky-case evals, written judgment (`DECISIONS.md`), clean code & careful data handling, and usable product feel.
